@@ -1,174 +1,635 @@
-<!DOCTYPE html>
-<html lang="zh">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>存在计时器</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="少不钒（ShaoBuFan）— 前端工程师，自学 LLM 内部原理；Herald、Switchyard、Narrative-Field-Architecture 的作者。" />
+    <link rel="icon" href="data:," />
+    <title>少不钒 ShaoBuFan — 个人主页</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #f3f3ec;
+        --surface: #fbfbf6;
+        --ink: #1a1a17;
+        --muted: #6d6d63;
+        --faint: #9a9a8e;
+        --line: #d9d9cb;
+        --accent: #175e63;
+        --accent-soft: #e3ebe7;
+        --mark-bg: #175e63;
+        --mark-ink: #f4f6f0;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #161613;
+          --surface: #1e1e1a;
+          --ink: #eceade;
+          --muted: #a8a698;
+          --faint: #7c7c6e;
+          --line: #35352c;
+          --accent: #5db8bf;
+          --accent-soft: #22302f;
+          --mark-bg: #5db8bf;
+          --mark-ink: #12201f;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+        font-size: 16px;
+        line-height: 1.75;
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: var(--accent); text-decoration: none; }
+      a:hover { text-decoration: underline; text-underline-offset: 3px; }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
 
-<style>
-  :root {
-    --bg: #F5F0E8;
-    --bg-card: #EDE8DE;
-    --border: #D8D0C0;
-    --text-main: #2C2417;
-    --text-sub: #7A6E5F;
-    --text-dim: #A89E8E;
-    --accent: #8B6F47;
-    --accent2: #C4956A;
-    --bar-bg: #DDD6C8;
-    --bar-fill1: #8B6F47;
-    --bar-fill2: #C4956A;
-  }
+      /* ---------- header ---------- */
+      header {
+        position: sticky; top: 0; z-index: 20;
+        background: color-mix(in srgb, var(--bg) 92%, transparent);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--line);
+      }
+      .header-in {
+        max-width: 1180px; margin: 0 auto; padding: 0 28px;
+        height: 60px; display: flex; align-items: center; gap: 14px;
+      }
+      .brand { display: flex; align-items: center; gap: 11px; color: var(--ink); font-weight: 700; font-size: 17px; white-space: nowrap; }
+      .brand:hover { text-decoration: none; }
+      .mark {
+        width: 32px; height: 32px; border-radius: 5px; flex: none;
+        background: var(--mark-bg); color: var(--mark-ink);
+        display: grid; place-items: center; font-size: 16px; font-weight: 900;
+      }
+      nav.main { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+      nav.main a {
+        color: var(--ink); font-size: 14.5px; padding: 8px 12px; position: relative; white-space: nowrap;
+      }
+      nav.main a:hover { text-decoration: none; color: var(--accent); }
+      nav.main a.active { color: var(--accent); font-weight: 700; }
+      nav.main a.active::after {
+        content: ""; position: absolute; left: 12px; right: 12px; bottom: -13px;
+        height: 2px; background: var(--accent);
+      }
+      .updated { color: var(--faint); font-size: 12px; margin-left: 14px; padding-left: 16px; border-left: 1px solid var(--line); white-space: nowrap; }
+      .lang {
+        margin-left: 16px; display: flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; flex: none;
+      }
+      .lang button {
+        border: 0; background: transparent; color: var(--muted); cursor: pointer;
+        font: 500 12.5px "IBM Plex Mono", monospace; padding: 7px 13px; min-height: 32px;
+      }
+      .lang button.on { background: var(--ink); color: var(--bg); }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+      /* ---------- layout ---------- */
+      .wrap {
+        max-width: 1180px; margin: 0 auto; padding: 64px 28px 40px;
+        display: grid; grid-template-columns: 272px 1fr; gap: 72px; align-items: start;
+      }
 
-  body {
-    background-color: var(--bg);
-    background-image:
-      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(196,149,106,0.08) 0%, transparent 60%),
-      radial-gradient(ellipse 60% 80% at 80% 90%, rgba(139,111,71,0.06) 0%, transparent 60%);
-    color: var(--text-main);
-    font-family: 'DM Sans', sans-serif;
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    padding: 40px 24px;
-  }
+      /* ---------- sidebar ---------- */
+      aside { position: sticky; top: 108px; }
+      .avatar-frame {
+        border: 1px solid var(--line); background: #f6ecd7; padding: 10px;
+        width: 196px;
+      }
+      .avatar-frame img { display: block; width: 100%; height: auto; }
+      .gh-handle { margin: 12px 0 0; font-size: 12px; color: var(--muted); letter-spacing: .02em; }
+      .side-name { margin: 26px 0 2px; font-size: 21px; font-weight: 900; line-height: 1.3; }
+      .side-role { margin: 0; color: var(--muted); font-size: 14px; }
+      .side-meta { margin: 22px 0 0; padding: 16px 0 4px; border-top: 1px solid var(--line); }
+      .side-meta div { display: flex; gap: 18px; padding: 3px 0; font-size: 14px; }
+      .side-meta dt { color: var(--faint); width: 44px; flex: none; }
+      .side-meta dd { margin: 0; }
+      .side-gh { display: inline-block; margin-top: 16px; font-size: 13.5px; padding: 6px 0; }
+      .explore { margin-top: 26px; border-top: 1px solid var(--line); padding-top: 14px; }
+      .explore .cap {
+        display: flex; justify-content: space-between; font-size: 12px; color: var(--faint); margin-bottom: 8px;
+      }
+      .explore a {
+        display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+        color: var(--ink); font-size: 14px; padding: 7px 0; border-bottom: 1px solid var(--line);
+      }
+      .explore a:hover { text-decoration: none; color: var(--accent); }
+      .explore a span { font-size: 11.5px; color: var(--faint); white-space: nowrap; }
 
-  .container { width: 100%; max-width: 580px; }
+      /* ---------- main ---------- */
+      section { scroll-margin-top: 92px; }
+      h1 {
+        margin: 6px 0 30px; font-size: clamp(34px, 4.6vw, 52px);
+        font-weight: 900; line-height: 1.28; letter-spacing: .01em;
+      }
+      .lede p { margin: 0 0 18px; font-size: 16.5px; }
+      .lede strong { font-weight: 700; }
+      .motto {
+        margin: 30px 0 6px; padding: 18px 22px; background: var(--accent-soft);
+        font-size: 17px; font-weight: 700;
+      }
+      .motto .mono { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 4px; letter-spacing: .04em; }
 
-  .eyebrow { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 20px; }
-  .main-time { font-family: 'Lora', Georgia, serif; font-size: clamp(26px, 5vw, 36px); line-height: 1.45; margin-bottom: 32px; white-space: pre; animation: breathe 5s ease-in-out infinite; }
-  @keyframes breathe { 0%, 100% { opacity: 0.88; } 50% { opacity: 1; } }
+      h2 {
+        margin: 64px 0 6px; font-size: 21px; font-weight: 900;
+        display: flex; align-items: baseline; gap: 14px;
+      }
+      h2 .en { font-size: 11.5px; font-weight: 400; color: var(--faint); letter-spacing: .14em; text-transform: uppercase; }
+      .sec-note { margin: 0 0 22px; color: var(--muted); font-size: 14.5px; }
 
-  .progress-wrap { margin-bottom: 36px; }
-  .progress-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-dim); margin-bottom: 8px; }
-  .progress-track { height: 3px; background: var(--bar-bg); border-radius: 99px; overflow: hidden; }
-  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--bar-fill1), var(--bar-fill2)); border-radius: 99px; transition: width 0.9s cubic-bezier(0.4, 0, 0.2, 1); }
+      /* contact grid (reference pattern) */
+      .contact-head {
+        margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--line);
+        display: flex; gap: 22px; align-items: baseline; flex-wrap: wrap;
+      }
+      .contact-head h2 { margin: 0; font-size: 16px; }
+      .contact-head p { margin: 0; color: var(--muted); font-size: 14px; }
+      .contact-grid {
+        margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr;
+        border-top: 1px solid var(--line);
+      }
+      .contact-cell {
+        padding: 16px 18px 16px 0; border-bottom: 1px solid var(--line);
+        display: flex; align-items: flex-end; justify-content: space-between; gap: 14px;
+      }
+      .contact-cell:nth-child(odd) { border-right: 1px solid var(--line); }
+      .contact-cell:nth-child(even) { padding-left: 18px; padding-right: 0; }
+      .contact-cell .kind { font-size: 14px; font-weight: 700; }
+      .contact-cell .kind small { font-weight: 400; color: var(--faint); font-size: 12px; margin-left: 8px; }
+      .contact-cell .val { font-size: 14px; margin-top: 2px; word-break: break-all; }
+      .contact-cell .val a { color: var(--ink); }
+      .copy-btn {
+        flex: none; cursor: pointer; background: transparent; color: var(--muted);
+        border: 1px solid var(--line); border-radius: 4px; padding: 5px 12px;
+        font-size: 12.5px; font-family: inherit; min-height: 32px;
+      }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+      .copy-btn.done { color: var(--accent); border-color: var(--accent); font-weight: 700; }
 
-  .divider { height: 1px; background: var(--border); margin-bottom: 40px; opacity: 0.6; }
+      /* projects */
+      .line-diagram {
+        display: flex; align-items: stretch; gap: 0; margin: 8px 0 30px; flex-wrap: wrap;
+      }
+      .line-diagram .node {
+        flex: 1 1 150px; background: var(--surface); border: 1px solid var(--line);
+        padding: 14px 16px;
+      }
+      .line-diagram .node b { display: block; font-size: 15px; }
+      .line-diagram .node span { font-size: 12.5px; color: var(--muted); }
+      .line-diagram .arrow {
+        align-self: center; padding: 0 10px; color: var(--accent); font-weight: 700;
+      }
+      .proj { border-top: 1px solid var(--line); padding: 24px 0 22px; }
+      .proj:last-of-type { border-bottom: 1px solid var(--line); }
+      .proj-top { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+      .proj-top h3 { margin: 0; font-size: 19px; font-weight: 900; }
+      .proj-top h3 a { color: var(--ink); }
+      .proj-top h3 a:hover { color: var(--accent); text-decoration: none; }
+      .status {
+        font-size: 11.5px; color: var(--accent); border: 1px solid var(--accent);
+        border-radius: 99px; padding: 2px 10px; white-space: nowrap;
+      }
+      .proj .stack { margin-left: auto; font-size: 12px; color: var(--faint); white-space: nowrap; }
+      .proj p { margin: 10px 0 0; color: var(--muted); font-size: 15px; max-width: 62ch; }
+      .proj p strong { color: var(--ink); font-weight: 700; }
+      .proj .repo-link { display: inline-block; margin-top: 10px; font-size: 13.5px; padding: 4px 0; }
 
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 30px; }
-  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
-  .card-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px; }
-  .card-value { font-family: 'Lora', serif; font-size: 15px; color: var(--text-main); line-height: 1.6; }
-  .card-sub { font-size: 11px; color: var(--text-sub); margin-top: 4px; }
+      /* learning / open source rows */
+      .rows { border-top: 1px solid var(--line); }
+      .row {
+        display: grid; grid-template-columns: 210px 1fr auto; gap: 20px; align-items: baseline;
+        padding: 16px 0; border-bottom: 1px solid var(--line);
+      }
+      .row .k { font-weight: 700; font-size: 15px; }
+      .row .v { color: var(--muted); font-size: 14.5px; }
+      .row .v strong { color: var(--ink); }
+      .row .go { font-size: 13.5px; white-space: nowrap; padding: 4px 0; }
 
-  .footer { margin-top: 10px; font-size: 11px; color: var(--text-dim); text-align: right; }
+      /* existence timer */
+      .timer {
+        margin-top: 64px; background: var(--ink); color: var(--bg);
+        padding: 30px 32px 26px;
+      }
+      .timer .cap { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; opacity: .65; }
+      .timer .big {
+        margin-top: 10px; font-size: clamp(26px, 4vw, 40px); font-weight: 900; line-height: 1.3;
+        font-variant-numeric: tabular-nums;
+      }
+      .timer .big .unit { font-size: .45em; font-weight: 500; opacity: .7; margin: 0 4px 0 2px; }
+      .timer p { margin: 12px 0 0; font-size: 13.5px; opacity: .75; max-width: 58ch; }
+      .timer a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
-  /* 评论区微调，确保与原生样式和谐共存 */
-  .comments-section { margin-top: 60px; border-top: 1px solid var(--border); padding-top: 40px; }
-  .comments-header-title { font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 20px; display: block; }
+      footer {
+        border-top: 1px solid var(--line); margin-top: 72px;
+      }
+      .footer-in {
+        max-width: 1180px; margin: 0 auto; padding: 22px 28px 34px;
+        display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap;
+        font-size: 13px; color: var(--muted);
+      }
+      .footer-in nav { margin-left: auto; display: flex; gap: 20px; flex-wrap: wrap; }
+      .footer-in a { color: var(--muted); padding: 4px 0; }
+      .footer-in a:hover { color: var(--accent); }
 
-  @media (max-width: 480px) {
-    .grid { grid-template-columns: 1fr; }
-    .card { display: flex; align-items: baseline; justify-content: space-between; }
-    .card-label { margin-bottom: 0; }
-  }
-</style>
-</head>
-<body>
+      /* ---------- mobile ---------- */
+      @media (max-width: 900px) {
+        .updated { display: none; }
+        .wrap { grid-template-columns: 1fr; gap: 40px; padding-top: 40px; }
+        aside { position: static; }
+        .side-head { display: flex; gap: 20px; align-items: flex-start; }
+        .avatar-frame { width: 128px; flex: none; }
+        .gh-handle { font-size: 10.5px; white-space: nowrap; }
+        .side-name { margin-top: 4px; }
+        .explore { display: none; }
+      }
+      @media (max-width: 640px) {
+        .header-in { padding: 0 16px; gap: 8px; }
+        nav.main a { padding: 8px 7px; font-size: 13.5px; }
+        nav.main a.active::after { left: 7px; right: 7px; }
+        .brand .brand-text { display: none; }
+        .lang { margin-left: 8px; }
+        .wrap { padding-left: 18px; padding-right: 18px; }
+        .contact-grid { grid-template-columns: 1fr; }
+        .contact-cell:nth-child(odd) { border-right: 0; }
+        .contact-cell:nth-child(even) { padding-left: 0; }
+        .row { grid-template-columns: 1fr; gap: 4px; }
+        .proj .stack { margin-left: 0; width: 100%; }
+        .line-diagram .arrow { transform: rotate(90deg); padding: 6px 0; margin: 0 auto; }
+        .line-diagram { flex-direction: column; }
+        .timer { padding: 24px 20px 20px; }
+        .footer-in { padding-left: 18px; padding-right: 18px; }
+        .footer-in nav { margin-left: 0; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-in">
+        <a class="brand" href="#intro"><span class="mark">少</span><span class="brand-text" data-i18n="brand">少不钒</span></a>
+        <nav class="main" aria-label="主导航">
+          <a href="#intro" data-nav="intro" class="active" data-i18n="nav_intro">介绍</a>
+          <a href="#projects" data-nav="projects" data-i18n="nav_projects">项目</a>
+          <a href="#learning" data-nav="learning" data-i18n="nav_learning">学习路径</a>
+          <a href="#contact" data-nav="contact" data-i18n="nav_contact">联系</a>
+        </nav>
+        <span class="updated mono"><span data-i18n="updated">最后更新</span> 2026-12-11</span>
+        <div class="lang" role="group" aria-label="语言 / Language">
+          <button type="button" id="lang-zh" class="on">中</button>
+          <button type="button" id="lang-en">EN</button>
+        </div>
+      </div>
+    </header>
 
-<div class="container">
-  <div class="eyebrow">You have existed for</div>
-  <div class="main-time" id="mainTime">—</div>
+    <div class="wrap">
+      <aside>
+        <div class="side-head">
+          <div>
+            <div class="avatar-frame">
+              <img src="data:image/png;base64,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" alt="少不钒的 GitHub 头像标志" width="200" height="200" />
+            </div>
+            <p class="gh-handle mono">GitHub / ShaoBuFan</p>
+          </div>
+          <div>
+            <p class="side-name" data-i18n="side_name">少不钒</p>
+            <p class="side-role" data-i18n="side_role">前端工程师 · Agent 工程自学者</p>
+            <dl class="side-meta">
+              <div><dt data-i18n="meta_age_k">年龄</dt><dd><span id="age">25</span> <span data-i18n="meta_age_u">岁</span></dd></div>
+              <div><dt data-i18n="meta_city_k">常驻</dt><dd data-i18n="meta_city_v">天津</dd></div>
+              <div><dt data-i18n="meta_school_k">毕业</dt><dd data-i18n="meta_school_v">天津师范大学 · 软件工程</dd></div>
+            </dl>
+            <a class="side-gh mono" href="https://github.com/ShaoBuFan" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+        </div>
+        <div class="explore">
+          <div class="cap"><span data-i18n="explore_cap">继续浏览</span><span class="mono">Explore</span></div>
+          <a href="#projects"><span data-i18n="explore_projects" style="font-size:14px;color:var(--ink)">项目</span><span class="mono">Selected work ↗</span></a>
+          <a href="#learning"><span data-i18n="explore_learning" style="font-size:14px;color:var(--ink)">学习路径</span><span class="mono">In progress ↗</span></a>
+          <a href="#timer"><span data-i18n="explore_timer" style="font-size:14px;color:var(--ink)">存在计时器</span><span class="mono">Life Time ↓</span></a>
+        </div>
+      </aside>
 
-  <div class="progress-wrap">
-    <div class="progress-label"><span>生命进度</span><span id="progressPct">—</span></div>
-    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-  </div>
+      <main>
+        <section id="intro">
+          <h1 data-i18n="h1">你好，我是少不钒。<br />欢迎来到我的个人主页。</h1>
+          <div class="lede">
+            <p data-i18n="lede1">我常驻天津，白天做前端工程——<strong>React 与组件测试</strong>。工作之外，我在自学通往 LLM 内部原理的路：与其读文档接受结论，不如亲手把东西造出来，弄清它为什么被造成这样。</p>
+            <p data-i18n="lede2">这条线上有三个仓库：<a href="#projects">machine_learning</a> 摸模型内部如何学习，<a href="#projects">Switchyard</a> 补模型如何被服务与治理，<a href="#projects">Herald</a> 拆 Agent 如何组织上下文、调用工具。此外还有一个更早的实验 <a href="#projects">Narrative-Field-Architecture</a>，把 AI NPC 的记忆建模为叙事碎片，让人格从结构中涌现。</p>
+            <p data-i18n="lede3">我判断一个项目是否成功，不看代码能不能跑，而看<strong>能不能独立说明每一层的设计理由、被否决的替代方案，以及所选方案的代价</strong>。被否决的方案通常比最终方案更有参考价值——它说明了那条路为什么被排除。</p>
+          </div>
+          <div class="motto">
+            <span data-i18n="motto">走入深处，在尘埃中漫游。</span>
+            <span class="mono" data-i18n="motto_sub">Walk into the depths, wander in the dust.</span>
+          </div>
 
-  <div class="grid">
-    <div class="card">
-      <div class="card-label">预期进度</div>
-      <div id="pctMean" class="card-value">—</div>
+          <div class="contact-head" id="contact">
+            <h2 data-i18n="contact_h">联系方式</h2>
+            <p data-i18n="contact_note">欢迎主动联系我。无论是聊 Agent 工程、交流技术，还是谈谈正在造的东西，我都很期待收到你的消息。</p>
+          </div>
+          <div class="contact-grid">
+            <div class="contact-cell">
+              <div>
+                <div class="kind">GitHub<small data-i18n="c_gh_note">代码与项目都在这里</small></div>
+                <div class="val mono"><a href="https://github.com/ShaoBuFan" target="_blank" rel="noopener">github.com/ShaoBuFan</a></div>
+              </div>
+              <button type="button" class="copy-btn" data-copy="https://github.com/ShaoBuFan" data-i18n="copy">复制</button>
+            </div>
+            <div class="contact-cell">
+              <div>
+                <div class="kind" data-i18n="c_mail_k">邮箱</div>
+                <div class="val mono"><a href="mailto:shaobufan.work@gmail.com">shaobufan.work@gmail.com</a></div>
+              </div>
+              <button type="button" class="copy-btn" data-copy="shaobufan.work@gmail.com" data-i18n="copy">复制</button>
+            </div>
+            <div class="contact-cell">
+              <div>
+                <div class="kind" data-i18n="c_site_k">本站仓库</div>
+                <div class="val mono"><a href="https://github.com/ShaoBuFan/ShaoBuFan.github.io" target="_blank" rel="noopener">ShaoBuFan.github.io</a></div>
+              </div>
+              <button type="button" class="copy-btn" data-copy="https://github.com/ShaoBuFan/ShaoBuFan.github.io" data-i18n="copy">复制</button>
+            </div>
+            <div class="contact-cell">
+              <div>
+                <div class="kind" data-i18n="c_timer_k">存在计时器<small>Life Time</small></div>
+                <div class="val"><a href="#timer" data-i18n="c_timer_v">旧主页的全部内容，已收录在本页下方</a></div>
+              </div>
+              <a class="copy-btn" href="#timer" data-i18n="c_timer_go" style="display:inline-flex;align-items:center">查看 ↓</a>
+            </div>
+          </div>
+        </section>
+
+        <section id="projects">
+          <h2><span data-i18n="proj_h">项目</span><span class="en mono">Selected work</span></h2>
+          <p class="sec-note" data-i18n="proj_note">三个仓库是一条线，另加一个更早的认知实验。状态如实标注：设计期的就写设计期。</p>
+
+          <div class="line-diagram" aria-label="训练侧到服务治理到 Agent 侧">
+            <div class="node"><b data-i18n="line1_k">训练侧</b><span class="mono">machine_learning</span></div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="node"><b data-i18n="line2_k">服务与治理</b><span class="mono">Switchyard</span></div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="node"><b data-i18n="line3_k">Agent 侧</b><span class="mono">Herald</span></div>
+          </div>
+
+          <article class="proj">
+            <div class="proj-top">
+              <h3><a href="https://github.com/ShaoBuFan/Herald" target="_blank" rel="noopener">Herald</a></h3>
+              <span class="status" data-i18n="herald_status">进行中 · 阶段一最小闭环</span>
+              <span class="stack mono">TypeScript · MIT</span>
+            </div>
+            <p data-i18n="herald_desc">从零构建的 AI 编程 agent harness，<strong>学习型项目，不以产出可用产品为目标</strong>。每个模块先自行设计实现，再对照 Claude Code、Codex 等已有实现——重点看它们没采用的方案。关键决策记录在 <span class="mono">docs/decisions/</span>：问题、所选方案、被否决的方案、代价。</p>
+            <a class="repo-link mono" href="https://github.com/ShaoBuFan/Herald" target="_blank" rel="noopener">github.com/ShaoBuFan/Herald ↗</a>
+          </article>
+
+          <article class="proj">
+            <div class="proj-top">
+              <h3><a href="https://github.com/ShaoBuFan/Switchyard" target="_blank" rel="noopener">Switchyard</a></h3>
+              <span class="status" data-i18n="switch_status">v0.1 顶层设计 · 2026-12 建仓</span>
+              <span class="stack mono">Go · React · Postgres · Redis</span>
+            </div>
+            <p data-i18n="switch_desc">模型到 Agent 之间的调度场：面向真实上云的<strong>多租户 AI 平台</strong>——OpenAI 兼容网关、模型能力注册与评测驱动路由、按 token 的计量计费、网页控制台，以及后续的托管 Agent 运行时。它不是只做转发的中转站；当前只有设计文档，实现从网关 MVP 开始。</p>
+            <a class="repo-link mono" href="https://github.com/ShaoBuFan/Switchyard" target="_blank" rel="noopener">github.com/ShaoBuFan/Switchyard ↗</a>
+          </article>
+
+          <article class="proj">
+            <div class="proj-top">
+              <h3><a href="https://github.com/ShaoBuFan/Narrative-Field-Architecture" target="_blank" rel="noopener">Narrative-Field-Architecture</a></h3>
+              <span class="status" data-i18n="nfa_status">v7.0 · 实验</span>
+              <span class="stack mono">Python · Chroma · bge-m3 · React</span>
+            </div>
+            <p data-i18n="nfa_desc">一个 AI NPC 认知系统：记忆建模为<strong>向量空间 → 叙事图 → 信念场</strong>。人格、记忆、信念、目标不是不同的数据，而是同一种认知对象在不同抽象层级上的表现；所有数值由图拓扑结构派生，LLM 只提供内容和置信度。带 React + FastAPI 交互界面与实时认知图谱。</p>
+            <a class="repo-link mono" href="https://github.com/ShaoBuFan/Narrative-Field-Architecture" target="_blank" rel="noopener">github.com/ShaoBuFan/Narrative-Field-Architecture ↗</a>
+          </article>
+
+          <article class="proj">
+            <div class="proj-top">
+              <h3><a href="https://github.com/ShaoBuFan/machine_learning" target="_blank" rel="noopener">machine_learning</a></h3>
+              <span class="status" data-i18n="ml_status">自学实验</span>
+              <span class="stack mono">PyTorch · RTX 2070</span>
+            </div>
+            <p data-i18n="ml_desc">跟随 CS231n → CS224n → nanoGPT 的自学实验。MNIST 从手写 MLP（91.2%）到 LeNet 式 CNN（<strong>99.1%</strong>）；Kaggle 房价用 Ridge / XGBoost / ElasticNet 做 stacking 集成。同一架构 SGD 换 Adam 涨 5.6 个百分点——这类对照就是这个仓库存在的理由。</p>
+            <a class="repo-link mono" href="https://github.com/ShaoBuFan/machine_learning" target="_blank" rel="noopener">github.com/ShaoBuFan/machine_learning ↗</a>
+          </article>
+        </section>
+
+        <section id="learning">
+          <h2><span data-i18n="learn_h">学习路径与开源</span><span class="en mono">Learning &amp; open source</span></h2>
+          <p class="sec-note" data-i18n="learn_note">白天的工作与晚上的自学，互相喂养：测试的严谨用在 harness 上，harness 的问题反过来照亮前端。</p>
+          <div class="rows">
+            <div class="row">
+              <div class="k" data-i18n="row_job_k">本职工作</div>
+              <div class="v" data-i18n="row_job_v">前端工程师：<strong>React、TypeScript、组件测试</strong>（Vitest / Testing Library / MSW）。</div>
+              <span></span>
+            </div>
+            <div class="row">
+              <div class="k mono">CS231n → CS224n → nanoGPT</div>
+              <div class="v" data-i18n="row_path_v">自学主线：从卷积与优化器，一路摸到 Transformer 内部。实验记录在 machine_learning。</div>
+              <a class="go mono" href="https://github.com/ShaoBuFan/machine_learning" target="_blank" rel="noopener">Repo ↗</a>
+            </div>
+            <div class="row">
+              <div class="k">jest-dom <span class="mono">#719</span></div>
+              <div class="v" data-i18n="row_oss_v">给 testing-library/jest-dom 提交的 PR：修复 <span class="mono">bun.d.ts</span> 的 TypeScript 类型。已提交，等待上游 review。</div>
+              <a class="go mono" href="https://github.com/testing-library/jest-dom/pull/719" target="_blank" rel="noopener">PR ↗</a>
+            </div>
+            <div class="row">
+              <div class="k" data-i18n="row_read_k">旁读</div>
+              <div class="v" data-i18n="row_read_v">LuaSTG 引擎内部实现——GitHub 上那些 fork 的由来。</div>
+              <a class="go mono" href="https://github.com/ShaoBuFan?tab=repositories" target="_blank" rel="noopener">Repos ↗</a>
+            </div>
+          </div>
+
+          <div class="timer" id="timer">
+            <div class="cap mono" data-i18n="timer_cap">存在计时器 · Existence timer</div>
+            <div class="big" id="timer-big" aria-live="off">—</div>
+            <p data-i18n="timer_note">这是我旧主页上唯一的东西：一个只报数的页面——生命进度、预期剩余、估计心跳。现在它被收进这个主页，继续走字。这个主页是它的续集，不是它的替代品。</p>
+          </div>
+        </section>
+      </main>
     </div>
-    <div class="card">
-      <div class="card-label">预期剩余</div>
-      <div id="remainMean" class="card-value">—</div>
-    </div>
-    <div class="card">
-      <div class="card-label">估计心跳</div>
-      <div id="heartbeat" class="card-value">—</div>
-    </div>
-    <div class="card">
-      <div class="card-label">地球公转</div>
-      <div id="earth" class="card-value">—</div>
-    </div>
-  </div>
 
-  <div class="footer">μ = 80 yr · σ = 10 yr · n = 2000</div>
+    <footer>
+      <div class="footer-in">
+        <span data-i18n="footer_left">© 2026 少不钒。走入深处，在尘埃中漫游。</span>
+        <nav>
+          <a href="#projects" data-i18n="nav_projects">项目</a>
+          <a href="#learning" data-i18n="nav_learning">学习路径</a>
+          <a href="https://github.com/ShaoBuFan" target="_blank" rel="noopener">GitHub</a>
+        </nav>
+      </div>
+    </footer>
 
-  <div class="comments-section">
-    <span class="comments-header-title">痕迹 / Comments</span>
-    <div id="tcomment"></div>
-  </div>
-</div>
+    <script>
+      var I18N = {
+        zh: {
+          brand: "少不钒", nav_intro: "介绍", nav_projects: "项目", nav_learning: "学习路径", nav_contact: "联系",
+          updated: "最后更新",
+          side_name: "少不钒", side_role: "前端工程师 · Agent 工程自学者",
+          meta_age_k: "年龄", meta_age_u: "岁", meta_city_k: "常驻", meta_city_v: "天津",
+          meta_school_k: "毕业", meta_school_v: "天津师范大学 · 软件工程",
+          explore_cap: "继续浏览", explore_projects: "项目", explore_learning: "学习路径", explore_timer: "存在计时器",
+          h1: "你好，我是少不钒。<br />欢迎来到我的个人主页。",
+          lede1: "我常驻天津，白天做前端工程——<strong>React 与组件测试</strong>。工作之外，我在自学通往 LLM 内部原理的路：与其读文档接受结论，不如亲手把东西造出来，弄清它为什么被造成这样。",
+          lede2: "这条线上有三个仓库：<a href=\"#projects\">machine_learning</a> 摸模型内部如何学习，<a href=\"#projects\">Switchyard</a> 补模型如何被服务与治理，<a href=\"#projects\">Herald</a> 拆 Agent 如何组织上下文、调用工具。此外还有一个更早的实验 <a href=\"#projects\">Narrative-Field-Architecture</a>，把 AI NPC 的记忆建模为叙事碎片，让人格从结构中涌现。",
+          lede3: "我判断一个项目是否成功，不看代码能不能跑，而看<strong>能不能独立说明每一层的设计理由、被否决的替代方案，以及所选方案的代价</strong>。被否决的方案通常比最终方案更有参考价值——它说明了那条路为什么被排除。",
+          motto: "走入深处，在尘埃中漫游。", motto_sub: "Walk into the depths, wander in the dust.",
+          contact_h: "联系方式",
+          contact_note: "欢迎主动联系我。无论是聊 Agent 工程、交流技术，还是谈谈正在造的东西，我都很期待收到你的消息。",
+          c_gh_note: "代码与项目都在这里", c_mail_k: "邮箱", c_site_k: "本站仓库",
+          c_timer_k: "存在计时器<small>Life Time</small>", c_timer_v: "旧主页的全部内容，已收录在本页下方", c_timer_go: "查看 ↓", copy: "复制", copied: "已复制",
+          proj_h: "项目", proj_note: "三个仓库是一条线，另加一个更早的认知实验。状态如实标注：设计期的就写设计期。",
+          line1_k: "训练侧", line2_k: "服务与治理", line3_k: "Agent 侧",
+          herald_status: "进行中 · 阶段一最小闭环",
+          herald_desc: "从零构建的 AI 编程 agent harness，<strong>学习型项目，不以产出可用产品为目标</strong>。每个模块先自行设计实现，再对照 Claude Code、Codex 等已有实现——重点看它们没采用的方案。关键决策记录在 <span class=\"mono\">docs/decisions/</span>：问题、所选方案、被否决的方案、代价。",
+          switch_status: "v0.1 顶层设计 · 2026-12 建仓",
+          switch_desc: "模型到 Agent 之间的调度场：面向真实上云的<strong>多租户 AI 平台</strong>——OpenAI 兼容网关、模型能力注册与评测驱动路由、按 token 的计量计费、网页控制台，以及后续的托管 Agent 运行时。它不是只做转发的中转站；当前只有设计文档，实现从网关 MVP 开始。",
+          nfa_status: "v7.0 · 实验",
+          nfa_desc: "一个 AI NPC 认知系统：记忆建模为<strong>向量空间 → 叙事图 → 信念场</strong>。人格、记忆、信念、目标不是不同的数据，而是同一种认知对象在不同抽象层级上的表现；所有数值由图拓扑结构派生，LLM 只提供内容和置信度。带 React + FastAPI 交互界面与实时认知图谱。",
+          ml_status: "自学实验",
+          ml_desc: "跟随 CS231n → CS224n → nanoGPT 的自学实验。MNIST 从手写 MLP（91.2%）到 LeNet 式 CNN（<strong>99.1%</strong>）；Kaggle 房价用 Ridge / XGBoost / ElasticNet 做 stacking 集成。同一架构 SGD 换 Adam 涨 5.6 个百分点——这类对照就是这个仓库存在的理由。",
+          learn_h: "学习路径与开源",
+          learn_note: "白天的工作与晚上的自学，互相喂养：测试的严谨用在 harness 上，harness 的问题反过来照亮前端。",
+          row_job_k: "本职工作",
+          row_job_v: "前端工程师：<strong>React、TypeScript、组件测试</strong>（Vitest / Testing Library / MSW）。",
+          row_path_v: "自学主线：从卷积与优化器，一路摸到 Transformer 内部。实验记录在 machine_learning。",
+          row_oss_v: "给 testing-library/jest-dom 提交的 PR：修复 <span class=\"mono\">bun.d.ts</span> 的 TypeScript 类型。已提交，等待上游 review。",
+          row_read_k: "旁读", row_read_v: "LuaSTG 引擎内部实现——GitHub 上那些 fork 的由来。",
+          timer_cap: "存在计时器 · Existence timer",
+          timer_note: "这是我旧主页上唯一的东西：一个只报数的页面——生命进度、预期剩余、估计心跳。现在它被收进这个主页，继续走字。这个主页是它的续集，不是它的替代品。",
+          timer_units: ["天", "时", "分", "秒"], timer_prefix: "已存在",
+          footer_left: "© 2026 少不钒。走入深处，在尘埃中漫游。"
+        },
+        en: {
+          brand: "ShaoBuFan", nav_intro: "Intro", nav_projects: "Projects", nav_learning: "Learning", nav_contact: "Contact",
+          updated: "Updated",
+          side_name: "Shaoyi Chen", side_role: "Frontend engineer · self-studying agent engineering",
+          meta_age_k: "Age", meta_age_u: "", meta_city_k: "Based", meta_city_v: "Tianjin, China",
+          meta_school_k: "Degree", meta_school_v: "Tianjin Normal Univ. · Software Eng.",
+          explore_cap: "Explore", explore_projects: "Projects", explore_learning: "Learning path", explore_timer: "Existence timer",
+          h1: "Hi, I'm ShaoBuFan.<br />Welcome to my homepage.",
+          lede1: "I'm based in Tianjin. By day I do frontend engineering — <strong>React and component testing</strong>. Outside work I'm self-studying my way toward LLM internals: mostly by building things to find out why they are built that way, instead of accepting conclusions from docs.",
+          lede2: "Three repos form one line: <a href=\"#projects\">machine_learning</a> for how models learn inside, <a href=\"#projects\">Switchyard</a> for how models get served and governed, <a href=\"#projects\">Herald</a> for how an agent organizes context and calls tools. Plus an earlier experiment, <a href=\"#projects\">Narrative-Field-Architecture</a>, which models an AI NPC's memory as narrative fragments so personality emerges from structure.",
+          lede3: "I judge a project not by whether the code runs, but by whether I can <strong>explain each layer's design, the alternatives that were rejected, and what the chosen design costs</strong>. The rejected options are usually more instructive than the final one — they show why that road was closed.",
+          motto: "Walk into the depths, wander in the dust.", motto_sub: "走入深处，在尘埃中漫游。",
+          contact_h: "Contact",
+          contact_note: "Feel free to reach out — about agent engineering, the things I'm building, or anything technical. I'd be glad to hear from you.",
+          c_gh_note: "All code and projects live here", c_mail_k: "Email", c_site_k: "This site's repo",
+          c_timer_k: "Existence timer<small>Life Time</small>", c_timer_v: "The whole old homepage, now kept further down this page", c_timer_go: "View ↓", copy: "Copy", copied: "Copied",
+          proj_h: "Projects", proj_note: "Three repos on one line, plus an earlier cognition experiment. Statuses are stated plainly: design-phase means design-phase.",
+          line1_k: "Training side", line2_k: "Serving & governance", line3_k: "Agent side",
+          herald_status: "In progress · phase-1 minimal loop",
+          herald_desc: "An AI coding agent harness built from scratch — <strong>a learning project, not a product</strong>. Each module is designed and built first, then compared against Claude Code, Codex and others, focusing on what they chose not to do. Key decisions live in <span class=\"mono\">docs/decisions/</span>: the problem, the choice, the rejected alternatives, the cost.",
+          switch_status: "v0.1 top-level design · started 2026-12",
+          switch_desc: "The switchyard between models and agents: a <strong>multi-tenant AI platform</strong> built for real deployment — OpenAI-compatible gateway, model capability registry with evaluation-driven routing, per-token metering and billing, a web console, and later a hosted agent runtime. Not just a forwarding proxy; currently design docs only, implementation starts with the gateway MVP.",
+          nfa_status: "v7.0 · experiment",
+          nfa_desc: "An AI NPC cognition system: memory as <strong>vector space → narrative graph → belief field</strong>. Personality, memory, belief and goals are not different data types but one cognitive object at different levels of abstraction; every number is derived from graph topology, the LLM only supplies content and confidence. Ships a React + FastAPI UI with a live cognition graph.",
+          ml_status: "Self-study experiments",
+          ml_desc: "Self-study following CS231n → CS224n → nanoGPT. MNIST from a hand-written MLP (91.2%) to a LeNet-style CNN (<strong>99.1%</strong>); Kaggle House Prices with a Ridge / XGBoost / ElasticNet stacking ensemble. Swapping SGD for Adam on the same architecture gained 5.6 points — comparisons like that are why this repo exists.",
+          learn_h: "Learning & open source",
+          learn_note: "The day job and the night study feed each other: testing rigor goes into the harness, and harness questions light up the frontend in return.",
+          row_job_k: "Day job",
+          row_job_v: "Frontend engineer: <strong>React, TypeScript, component testing</strong> (Vitest / Testing Library / MSW).",
+          row_path_v: "The main self-study line: from convolutions and optimizers into the inside of the Transformer. Experiments live in machine_learning.",
+          row_oss_v: "A PR to testing-library/jest-dom fixing the TypeScript types in <span class=\"mono\">bun.d.ts</span>. Submitted, awaiting upstream review.",
+          row_read_k: "Side reading", row_read_v: "LuaSTG engine internals — hence the forks on GitHub.",
+          timer_cap: "Existence timer",
+          timer_note: "This was the only thing on my old homepage: a page that just counts — life progress, expected remainder, estimated heartbeats. Now it lives inside this homepage and keeps ticking. This page is its sequel, not its replacement.",
+          timer_units: ["days", "h", "m", "s"], timer_prefix: "Existed for",
+          footer_left: "© 2026 ShaoBuFan. Walk into the depths, wander in the dust."
+        }
+      };
 
-<script>
-// ── 核心逻辑（保持不变） ──
-const BIRTH = new Date("2001-12-04T23:00:00+08:00");
-const HEART_RATE = 70; const MU = 80; const SIGMA = 10; const N = 2000;
+      var lang = "zh";
+      function applyLang(next) {
+        lang = next;
+        document.documentElement.lang = next === "zh" ? "zh-CN" : "en";
+        var dict = I18N[next];
+        document.querySelectorAll("[data-i18n]").forEach(function (el) {
+          var key = el.getAttribute("data-i18n");
+          if (dict[key] !== undefined) el.innerHTML = dict[key];
+        });
+        document.getElementById("lang-zh").classList.toggle("on", next === "zh");
+        document.getElementById("lang-en").classList.toggle("on", next === "en");
+        tickTimer();
+      }
+      document.getElementById("lang-zh").addEventListener("click", function () { applyLang("zh"); });
+      document.getElementById("lang-en").addEventListener("click", function () { applyLang("en"); });
 
-function exactDiff(now) {
-  let t = new Date(BIRTH); let y = 0, mo = 0;
-  for (;;) { const nx = new Date(t); nx.setFullYear(nx.getFullYear() + 1); if (nx <= now) { t = nx; y++; } else break; }
-  for (;;) { const nx = new Date(t); nx.setMonth(nx.getMonth() + 1); if (nx <= now) { t = nx; mo++; } else break; }
-  let rem = now - t;
-  const d = Math.floor(rem / 86400000); rem %= 86400000;
-  const h = Math.floor(rem / 3600000); rem %= 3600000;
-  const min = Math.floor(rem / 60000); const s = Math.floor((rem % 60000) / 1000);
-  return { y, mo, d, h, min, s };
-}
+      /* copy buttons */
+      document.querySelectorAll(".copy-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var text = btn.getAttribute("data-copy");
+          function done() {
+            btn.textContent = I18N[lang].copied;
+            btn.classList.add("done");
+            setTimeout(function () {
+              btn.textContent = I18N[lang].copy;
+              btn.classList.remove("done");
+            }, 1600);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, done);
+          } else {
+            var ta = document.createElement("textarea");
+            ta.value = text; document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); } catch (e) {}
+            document.body.removeChild(ta);
+            done();
+          }
+        });
+      });
 
-function randNorm(mu, sigma) {
-  const u1 = Math.random(), u2 = Math.random();
-  return mu + sigma * Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
-}
+      /* age + existence timer (born 2001-12-04, Tianjin time) */
+      var BORN = new Date("2001-12-04T00:00:00+08:00").getTime();
+      function pad(n) { return (n < 10 ? "0" : "") + n; }
+      function tickTimer() {
+        var now = Date.now();
+        var diff = Math.max(0, now - BORN);
+        var days = Math.floor(diff / 86400000);
+        var h = Math.floor(diff / 3600000) % 24;
+        var m = Math.floor(diff / 60000) % 60;
+        var s = Math.floor(diff / 1000) % 60;
+        var u = I18N[lang].timer_units;
+        document.getElementById("timer-big").innerHTML =
+          I18N[lang].timer_prefix + " " + days.toLocaleString("en-US") +
+          "<span class=\"unit\">" + u[0] + "</span>" +
+          pad(h) + "<span class=\"unit\">" + u[1] + "</span>" +
+          pad(m) + "<span class=\"unit\">" + u[2] + "</span>" +
+          pad(s) + "<span class=\"unit\">" + u[3] + "</span>";
+        var age = Math.floor(days / 365.2425);
+        document.getElementById("age").textContent = age;
+      }
+      tickTimer();
+      setInterval(tickTimer, 1000);
 
-function lifeModel(now) {
-  const age = (now - BIRTH) / (1000 * 60 * 60 * 24 * 365.2422);
-  const pcts = [], rems = [];
-  for (let i = 0; i < N; i++) {
-    const L = randNorm(MU, SIGMA); if (L <= age) continue;
-    pcts.push(age / L); rems.push((L - age) * 365.2422);
-  }
-  pcts.sort((a, b) => a - b); rems.sort((a, b) => a - b);
-  const avg = arr => arr.reduce((a, b) => a + b, 0) / arr.length;
-  return { pctMean: avg(pcts), remMean: avg(rems), age };
-}
-
-function fmt(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
-
-function update() {
-  const now = new Date();
-  const diff = exactDiff(now);
-  const mdl = lifeModel(now);
-  document.getElementById('mainTime').textContent = `${diff.y} 年  ${diff.mo} 月  ${diff.d} 天\n${diff.h} 时  ${diff.min} 分  ${diff.s} 秒`;
-  const pct = (mdl.pctMean * 100).toFixed(4);
-  document.getElementById('progressPct').textContent = pct + '%';
-  document.getElementById('progressFill').style.width = pct + '%';
-  document.getElementById('pctMean').textContent = pct + '%';
-  document.getElementById('remainMean').textContent = fmt(Math.round(mdl.remMean)) + ' 天';
-  const totalMin = (now - BIRTH) / 60000;
-  document.getElementById('heartbeat').textContent = fmt(Math.floor(totalMin * HEART_RATE)) + ' 次';
-  document.getElementById('earth').textContent = mdl.age.toFixed(6) + ' 圈';
-}
-
-setInterval(update, 1000);
-update();
-</script>
-
-<script src="https://cdn.jsdelivr.net/npm/twikoo@1.7.4/dist/twikoo.all.min.js"></script>
-<script>
-  twikoo.init({
-    envId: 'https://lifetime-commemorate.netlify.app/.netlify/functions/twikoo',
-    el: '#tcomment',
-    lang: 'zh-CN'
-  })
-</script>
-</body>
+      /* nav active state */
+      var sections = ["intro", "projects", "learning", "contact"];
+      var navLinks = {};
+      document.querySelectorAll("nav.main a[data-nav]").forEach(function (a) {
+        navLinks[a.getAttribute("data-nav")] = a;
+      });
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            sections.forEach(function (id) {
+              if (navLinks[id]) navLinks[id].classList.toggle("active", id === entry.target.id);
+            });
+          }
+        });
+      }, { rootMargin: "-30% 0px -60% 0px" });
+      ["intro", "projects", "learning"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) observer.observe(el);
+      });
+    </script>
+  </body>
 </html>
