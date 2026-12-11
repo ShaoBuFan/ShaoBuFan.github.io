@@ -143,7 +143,7 @@
 
       h2 {
         margin: 64px 0 6px; font-size: 21px; font-weight: 900;
-        display: flex; align-items: baseline; gap: 14px;
+        display: flex; align-items: baseline; gap: 6px 14px; flex-wrap: wrap;
       }
       h2 .en { font-size: 11.5px; font-weight: 400; color: var(--faint); letter-spacing: .14em; text-transform: uppercase; }
       .sec-note { margin: 0 0 22px; color: var(--muted); font-size: 14.5px; }
@@ -179,31 +179,50 @@
 
       /* projects */
       .line-diagram {
-        display: flex; align-items: stretch; gap: 0; margin: 8px 0 30px; flex-wrap: wrap;
+        display: flex; align-items: stretch; gap: 0; margin: 8px 0 26px;
       }
       .line-diagram .node {
-        flex: 1 1 150px; background: var(--surface); border: 1px solid var(--line);
-        padding: 14px 16px;
+        flex: 1 1 0; min-width: 0; background: var(--surface); border: 1px solid var(--line);
+        padding: 18px; display: flex; flex-direction: column;
       }
-      .line-diagram .node b { display: block; font-size: 15px; }
-      .line-diagram .node span { font-size: 12.5px; color: var(--muted); }
+      .node-k {
+        font-size: 12.5px; font-weight: 700; letter-spacing: .1em; color: var(--accent);
+      }
+      .line-diagram .node h3 {
+        margin: 6px 0 0; font-size: 18px; font-weight: 900; line-height: 1.35;
+        overflow-wrap: anywhere;
+      }
+      .line-diagram .node h3 a { color: var(--ink); }
+      .line-diagram .node h3 a:hover { color: var(--accent); text-decoration: none; }
+      .node-pos { margin: 8px 0 0; font-size: 14.5px; font-weight: 700; line-height: 1.55; }
+      .node-desc { margin: 6px 0 16px; font-size: 13.5px; line-height: 1.7; color: var(--muted); }
+      .node-desc strong { color: var(--ink); font-weight: 700; }
+      .node-foot {
+        margin-top: auto; display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap;
+      }
+      .node-foot .stack { font-size: 11.5px; color: var(--faint); }
       .line-diagram .arrow {
-        align-self: center; padding: 0 10px; color: var(--accent); font-weight: 700;
+        align-self: center; flex: none; padding: 0 8px; color: var(--accent);
+        font-weight: 700; line-height: 1;
+      }
+      .repo-link {
+        display: inline-block; margin-top: 12px; font-size: 13px; padding: 4px 0;
+        overflow-wrap: anywhere;
       }
       .proj { border-top: 1px solid var(--line); padding: 24px 0 22px; }
       .proj:last-of-type { border-bottom: 1px solid var(--line); }
-      .proj-top { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
-      .proj-top h3 { margin: 0; font-size: 19px; font-weight: 900; }
+      .proj-top { display: flex; align-items: baseline; gap: 8px 14px; flex-wrap: wrap; }
+      .proj-top h3 { margin: 0; font-size: 19px; font-weight: 900; overflow-wrap: anywhere; }
       .proj-top h3 a { color: var(--ink); }
       .proj-top h3 a:hover { color: var(--accent); text-decoration: none; }
       .status {
         font-size: 11.5px; color: var(--accent); border: 1px solid var(--accent);
-        border-radius: 99px; padding: 2px 10px; white-space: nowrap;
+        border-radius: 99px; padding: 2px 10px; white-space: nowrap; line-height: 1.6;
       }
-      .proj .stack { margin-left: auto; font-size: 12px; color: var(--faint); white-space: nowrap; }
+      .proj .stack { margin-left: auto; font-size: 12px; color: var(--faint); }
       .proj p { margin: 10px 0 0; color: var(--muted); font-size: 15px; max-width: 62ch; }
       .proj p strong { color: var(--ink); font-weight: 700; }
-      .proj .repo-link { display: inline-block; margin-top: 10px; font-size: 13.5px; padding: 4px 0; }
+      .proj .repo-link { margin-top: 10px; font-size: 13.5px; }
 
       /* learning / open source rows */
       .rows { border-top: 1px solid var(--line); }
@@ -255,23 +274,47 @@
         .explore { display: none; }
       }
       @media (max-width: 640px) {
-        .header-in { padding: 0 16px; gap: 8px; }
-        nav.main a { padding: 8px 5px; font-size: 13px; }
-        nav.main a.active::after { left: 5px; right: 5px; }
-        .brand .brand-text { display: none; }
-        .lang { margin-left: 6px; }
-        .lang button { padding: 7px 9px; }
-        .wrap { padding-left: 18px; padding-right: 18px; }
+        .header-in {
+          height: auto; flex-wrap: wrap; padding: 10px 16px 0; gap: 0 8px;
+        }
+        .brand { margin-right: auto; }
+        nav.main {
+          order: 3; width: 100%; margin-left: 0; justify-content: space-between;
+        }
+        nav.main a { padding: 9px 2px; font-size: 13.5px; }
+        nav.main a.active::after { left: 2px; right: 2px; bottom: 0; }
+        .lang { margin-left: 0; }
+        .lang button { padding: 7px 10px; }
+        section, .timer { scroll-margin-top: 118px; }
+        .wrap { padding: 36px 18px 32px; gap: 36px; }
+        h1 { font-size: 32px; margin-bottom: 24px; }
+        h2 { margin-top: 52px; }
+        .side-head { gap: 16px; }
+        .avatar-frame { width: 112px; padding: 8px; }
+        .gh-handle { font-size: 10px; }
+        .side-meta { margin-top: 16px; padding-top: 12px; }
+        .side-meta div { gap: 12px; font-size: 13.5px; }
+        .side-meta dt { width: 40px; }
+        .motto { padding: 16px 18px; }
         .contact-grid { grid-template-columns: 1fr; }
+        .contact-cell { gap: 10px; padding-right: 0; }
         .contact-cell:nth-child(odd) { border-right: 0; }
         .contact-cell:nth-child(even) { padding-left: 0; }
-        .row { grid-template-columns: 1fr; gap: 4px; }
+        .copy-btn { padding: 5px 10px; }
+        .line-diagram { flex-direction: column; margin-bottom: 22px; }
+        .line-diagram .node { flex: none; width: 100%; padding: 16px 18px; }
+        .node-desc { margin-bottom: 14px; }
+        .line-diagram .arrow {
+          transform: rotate(90deg); padding: 0; margin: 5px auto; font-size: 15px;
+        }
+        .proj { padding: 20px 0 18px; }
         .proj .stack { margin-left: 0; width: 100%; }
-        .line-diagram .arrow { transform: rotate(90deg); padding: 6px 0; margin: 0 auto; }
-        .line-diagram { flex-direction: column; }
-        .timer { padding: 24px 20px 20px; }
+        .row { grid-template-columns: 1fr; gap: 4px; padding: 14px 0; }
+        .row .k { overflow-wrap: anywhere; }
+        .timer { margin-top: 52px; padding: 24px 20px 20px; }
+        .timer .big { font-size: 24px; }
         .footer-in { padding-left: 18px; padding-right: 18px; }
-        .footer-in nav { margin-left: 0; }
+        .footer-in nav { margin-left: 0; gap: 16px; }
       }
     </style>
   </head>
@@ -376,32 +419,42 @@
           <p class="sec-note" data-i18n="proj_note">三个仓库是一条线，另加一个更早的认知实验。状态如实标注：设计期的就写设计期。</p>
 
           <div class="line-diagram" aria-label="训练侧到服务治理到 Agent 侧">
-            <div class="node"><b data-i18n="line1_k">训练侧</b><span class="mono">machine_learning</span></div>
-            <div class="arrow" aria-hidden="true">→</div>
-            <div class="node"><b data-i18n="line2_k">服务与治理</b><span class="mono">Switchyard</span></div>
-            <div class="arrow" aria-hidden="true">→</div>
-            <div class="node"><b data-i18n="line3_k">Agent 侧</b><span class="mono">Herald</span></div>
-          </div>
-
-          <article class="proj">
-            <div class="proj-top">
-              <h3><a href="https://github.com/ShaoBuFan/Herald" target="_blank" rel="noopener">Herald</a></h3>
-              <span class="status" data-i18n="herald_status">进行中 · 阶段一最小闭环</span>
-              <span class="stack mono">TypeScript · MIT</span>
+            <div class="node">
+              <div class="node-k" data-i18n="line1_k">训练侧</div>
+              <h3><a href="https://github.com/ShaoBuFan/machine_learning" target="_blank" rel="noopener">machine_learning</a></h3>
+              <p class="node-pos" data-i18n="line1_pos">摸清模型内部如何学习</p>
+              <p class="node-desc" data-i18n="line1_desc">跟随 CS231n → CS224n → nanoGPT 的自学实验：MNIST 从手写 MLP（91.2%）到 LeNet 式 CNN（<strong>99.1%</strong>），Kaggle 房价做 stacking 集成。用对照实验看清每个选择值多少。</p>
+              <div class="node-foot">
+                <span class="status" data-i18n="ml_status">自学实验</span>
+                <span class="stack mono">PyTorch · RTX 2070</span>
+              </div>
+              <a class="repo-link mono" href="https://github.com/ShaoBuFan/machine_learning" target="_blank" rel="noopener"><span data-i18n="repo_go">查看仓库</span> ↗</a>
             </div>
-            <p data-i18n="herald_desc">从零构建的 AI 编程 agent harness，<strong>学习型项目，不以产出可用产品为目标</strong>。每个模块先自行设计实现，再对照 Claude Code、Codex 等已有实现——重点看它们没采用的方案。关键决策记录在 <span class="mono">docs/decisions/</span>：问题、所选方案、被否决的方案、代价。</p>
-            <a class="repo-link mono" href="https://github.com/ShaoBuFan/Herald" target="_blank" rel="noopener">github.com/ShaoBuFan/Herald ↗</a>
-          </article>
-
-          <article class="proj">
-            <div class="proj-top">
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="node">
+              <div class="node-k" data-i18n="line2_k">服务与治理</div>
               <h3><a href="https://github.com/ShaoBuFan/Switchyard" target="_blank" rel="noopener">Switchyard</a></h3>
-              <span class="status" data-i18n="switch_status">v0.1 顶层设计 · 2026-12 建仓</span>
-              <span class="stack mono">Go · React · Postgres · Redis</span>
+              <p class="node-pos" data-i18n="line2_pos">模型如何被服务与治理</p>
+              <p class="node-desc" data-i18n="line2_desc">面向真实上云的<strong>多租户 AI 平台</strong>：OpenAI 兼容网关、评测驱动的模型路由、按 token 计量计费与网页控制台。不是只做转发的中转站；当前为 v0.1 顶层设计，实现从网关 MVP 开始。</p>
+              <div class="node-foot">
+                <span class="status" data-i18n="switch_status">设计中 · v0.1</span>
+                <span class="stack mono">Go · React · Postgres · Redis</span>
+              </div>
+              <a class="repo-link mono" href="https://github.com/ShaoBuFan/Switchyard" target="_blank" rel="noopener"><span data-i18n="repo_go">查看仓库</span> ↗</a>
             </div>
-            <p data-i18n="switch_desc">模型到 Agent 之间的调度场：面向真实上云的<strong>多租户 AI 平台</strong>——OpenAI 兼容网关、模型能力注册与评测驱动路由、按 token 的计量计费、网页控制台，以及后续的托管 Agent 运行时。它不是只做转发的中转站；当前只有设计文档，实现从网关 MVP 开始。</p>
-            <a class="repo-link mono" href="https://github.com/ShaoBuFan/Switchyard" target="_blank" rel="noopener">github.com/ShaoBuFan/Switchyard ↗</a>
-          </article>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="node">
+              <div class="node-k" data-i18n="line3_k">Agent 侧</div>
+              <h3><a href="https://github.com/ShaoBuFan/Herald" target="_blank" rel="noopener">Herald</a></h3>
+              <p class="node-pos" data-i18n="line3_pos">Agent 如何组织上下文与工具</p>
+              <p class="node-desc" data-i18n="line3_desc">从零构建的 AI 编程 agent harness，<strong>学习型项目，不以产出可用产品为目标</strong>。每个模块先自行设计，再对照 Claude Code、Codex——决策、被否决的方案与代价都记录在 <span class="mono">docs/decisions/</span>。</p>
+              <div class="node-foot">
+                <span class="status" data-i18n="herald_status">进行中 · 阶段一最小闭环</span>
+                <span class="stack mono">TypeScript · MIT</span>
+              </div>
+              <a class="repo-link mono" href="https://github.com/ShaoBuFan/Herald" target="_blank" rel="noopener"><span data-i18n="repo_go">查看仓库</span> ↗</a>
+            </div>
+          </div>
 
           <article class="proj">
             <div class="proj-top">
@@ -411,16 +464,6 @@
             </div>
             <p data-i18n="nfa_desc">一个 AI NPC 认知系统：记忆建模为<strong>向量空间 → 叙事图 → 信念场</strong>。人格、记忆、信念、目标不是不同的数据，而是同一种认知对象在不同抽象层级上的表现；所有数值由图拓扑结构派生，LLM 只提供内容和置信度。带 React + FastAPI 交互界面与实时认知图谱。</p>
             <a class="repo-link mono" href="https://github.com/ShaoBuFan/Narrative-Field-Architecture" target="_blank" rel="noopener">github.com/ShaoBuFan/Narrative-Field-Architecture ↗</a>
-          </article>
-
-          <article class="proj">
-            <div class="proj-top">
-              <h3><a href="https://github.com/ShaoBuFan/machine_learning" target="_blank" rel="noopener">machine_learning</a></h3>
-              <span class="status" data-i18n="ml_status">自学实验</span>
-              <span class="stack mono">PyTorch · RTX 2070</span>
-            </div>
-            <p data-i18n="ml_desc">跟随 CS231n → CS224n → nanoGPT 的自学实验。MNIST 从手写 MLP（91.2%）到 LeNet 式 CNN（<strong>99.1%</strong>）；Kaggle 房价用 Ridge / XGBoost / ElasticNet 做 stacking 集成。同一架构 SGD 换 Adam 涨 5.6 个百分点——这类对照就是这个仓库存在的理由。</p>
-            <a class="repo-link mono" href="https://github.com/ShaoBuFan/machine_learning" target="_blank" rel="noopener">github.com/ShaoBuFan/machine_learning ↗</a>
           </article>
         </section>
 
@@ -491,15 +534,16 @@
           c_gh_note: "代码与项目都在这里", c_mail_k: "邮箱", c_site_k: "本站仓库",
           c_timer_k: "存在计时器<small>Life Time</small>", c_timer_v: "旧主页的全部内容，已收录在本页下方", c_timer_go: "查看 ↓", copy: "复制", copied: "已复制",
           proj_h: "项目", proj_note: "三个仓库是一条线，另加一个更早的认知实验。状态如实标注：设计期的就写设计期。",
-          line1_k: "训练侧", line2_k: "服务与治理", line3_k: "Agent 侧",
-          herald_status: "进行中 · 阶段一最小闭环",
-          herald_desc: "从零构建的 AI 编程 agent harness，<strong>学习型项目，不以产出可用产品为目标</strong>。每个模块先自行设计实现，再对照 Claude Code、Codex 等已有实现——重点看它们没采用的方案。关键决策记录在 <span class=\"mono\">docs/decisions/</span>：问题、所选方案、被否决的方案、代价。",
-          switch_status: "v0.1 顶层设计 · 2026-12 建仓",
-          switch_desc: "模型到 Agent 之间的调度场：面向真实上云的<strong>多租户 AI 平台</strong>——OpenAI 兼容网关、模型能力注册与评测驱动路由、按 token 的计量计费、网页控制台，以及后续的托管 Agent 运行时。它不是只做转发的中转站；当前只有设计文档，实现从网关 MVP 开始。",
+          line1_k: "训练侧", line1_pos: "摸清模型内部如何学习",
+          line1_desc: "跟随 CS231n → CS224n → nanoGPT 的自学实验：MNIST 从手写 MLP（91.2%）到 LeNet 式 CNN（<strong>99.1%</strong>），Kaggle 房价做 stacking 集成。用对照实验看清每个选择值多少。",
+          line2_k: "服务与治理", line2_pos: "模型如何被服务与治理",
+          line2_desc: "面向真实上云的<strong>多租户 AI 平台</strong>：OpenAI 兼容网关、评测驱动的模型路由、按 token 计量计费与网页控制台。不是只做转发的中转站；当前为 v0.1 顶层设计，实现从网关 MVP 开始。",
+          line3_k: "Agent 侧", line3_pos: "Agent 如何组织上下文与工具",
+          line3_desc: "从零构建的 AI 编程 agent harness，<strong>学习型项目，不以产出可用产品为目标</strong>。每个模块先自行设计，再对照 Claude Code、Codex——决策、被否决的方案与代价都记录在 <span class=\"mono\">docs/decisions/</span>。",
+          repo_go: "查看仓库",
+          ml_status: "自学实验", switch_status: "设计中 · v0.1", herald_status: "进行中 · 阶段一最小闭环",
           nfa_status: "v7.0 · 实验",
           nfa_desc: "一个 AI NPC 认知系统：记忆建模为<strong>向量空间 → 叙事图 → 信念场</strong>。人格、记忆、信念、目标不是不同的数据，而是同一种认知对象在不同抽象层级上的表现；所有数值由图拓扑结构派生，LLM 只提供内容和置信度。带 React + FastAPI 交互界面与实时认知图谱。",
-          ml_status: "自学实验",
-          ml_desc: "跟随 CS231n → CS224n → nanoGPT 的自学实验。MNIST 从手写 MLP（91.2%）到 LeNet 式 CNN（<strong>99.1%</strong>）；Kaggle 房价用 Ridge / XGBoost / ElasticNet 做 stacking 集成。同一架构 SGD 换 Adam 涨 5.6 个百分点——这类对照就是这个仓库存在的理由。",
           learn_h: "学习路径与开源",
           learn_note: "白天的工作与晚上的自学，互相喂养：测试的严谨用在 harness 上，harness 的问题反过来照亮前端。",
           row_job_k: "本职工作",
@@ -530,15 +574,16 @@
           c_gh_note: "All code and projects live here", c_mail_k: "Email", c_site_k: "This site's repo",
           c_timer_k: "Existence timer<small>Life Time</small>", c_timer_v: "The whole old homepage, now kept further down this page", c_timer_go: "View ↓", copy: "Copy", copied: "Copied",
           proj_h: "Projects", proj_note: "Three repos on one line, plus an earlier cognition experiment. Statuses are stated plainly: design-phase means design-phase.",
-          line1_k: "Training side", line2_k: "Serving & governance", line3_k: "Agent side",
-          herald_status: "In progress · phase-1 minimal loop",
-          herald_desc: "An AI coding agent harness built from scratch — <strong>a learning project, not a product</strong>. Each module is designed and built first, then compared against Claude Code, Codex and others, focusing on what they chose not to do. Key decisions live in <span class=\"mono\">docs/decisions/</span>: the problem, the choice, the rejected alternatives, the cost.",
-          switch_status: "v0.1 top-level design · started 2026-12",
-          switch_desc: "The switchyard between models and agents: a <strong>multi-tenant AI platform</strong> built for real deployment — OpenAI-compatible gateway, model capability registry with evaluation-driven routing, per-token metering and billing, a web console, and later a hosted agent runtime. Not just a forwarding proxy; currently design docs only, implementation starts with the gateway MVP.",
+          line1_k: "Training side", line1_pos: "How models learn on the inside",
+          line1_desc: "Self-study following CS231n → CS224n → nanoGPT: MNIST from a hand-written MLP (91.2%) to a LeNet-style CNN (<strong>99.1%</strong>), plus a stacking ensemble for Kaggle House Prices. Controlled comparisons show what each choice is worth.",
+          line2_k: "Serving & governance", line2_pos: "How models get served and governed",
+          line2_desc: "A <strong>multi-tenant AI platform</strong> built for real deployment: OpenAI-compatible gateway, evaluation-driven model routing, per-token metering and billing, and a web console. Not just a forwarding proxy; currently v0.1 top-level design, implementation starts with the gateway MVP.",
+          line3_k: "Agent side", line3_pos: "How an agent organizes context and tools",
+          line3_desc: "An AI coding agent harness built from scratch — <strong>a learning project, not a product</strong>. Each module is designed first, then compared against Claude Code and Codex; decisions, rejected alternatives and costs are recorded in <span class=\"mono\">docs/decisions/</span>.",
+          repo_go: "View repo",
+          ml_status: "Self-study experiments", switch_status: "In design · v0.1", herald_status: "In progress · phase-1 minimal loop",
           nfa_status: "v7.0 · experiment",
           nfa_desc: "An AI NPC cognition system: memory as <strong>vector space → narrative graph → belief field</strong>. Personality, memory, belief and goals are not different data types but one cognitive object at different levels of abstraction; every number is derived from graph topology, the LLM only supplies content and confidence. Ships a React + FastAPI UI with a live cognition graph.",
-          ml_status: "Self-study experiments",
-          ml_desc: "Self-study following CS231n → CS224n → nanoGPT. MNIST from a hand-written MLP (91.2%) to a LeNet-style CNN (<strong>99.1%</strong>); Kaggle House Prices with a Ridge / XGBoost / ElasticNet stacking ensemble. Swapping SGD for Adam on the same architecture gained 5.6 points — comparisons like that are why this repo exists.",
           learn_h: "Learning & open source",
           learn_note: "The day job and the night study feed each other: testing rigor goes into the harness, and harness questions light up the frontend in return.",
           row_job_k: "Day job",
