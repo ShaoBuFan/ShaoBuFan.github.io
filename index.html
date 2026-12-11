@@ -216,6 +216,30 @@
       .row .v strong { color: var(--ink); }
       .row .go { font-size: 13.5px; white-space: nowrap; padding: 4px 0; }
 
+      /* study notes: restrained article list */
+      .notes-decl { max-width: 62ch; color: var(--muted); font-size: 15px; margin: 0 0 6px; }
+      .notes-decl strong { color: var(--ink); }
+      .note-list { border-top: 1px solid var(--line); margin-top: 26px; }
+      .note-item {
+        display: grid; grid-template-columns: 44px 1fr auto; gap: 18px;
+        align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--line);
+      }
+      .note-no { font-size: 12.5px; color: var(--faint); }
+      .note-item h3 { margin: 0; font-size: 16.5px; font-weight: 700; line-height: 1.5; }
+      .note-item h3 a { color: var(--ink); }
+      .note-item h3 a:hover { color: var(--accent); text-decoration: none; }
+      .note-item p { margin: 4px 0 0; color: var(--muted); font-size: 14.5px; max-width: 62ch; }
+      .note-status {
+        font-size: 11.5px; color: var(--accent); border: 1px solid var(--accent);
+        border-radius: 99px; padding: 2px 10px; white-space: nowrap;
+      }
+      .note-status.dim { color: var(--faint); border-color: var(--line); }
+      .notes-foot {
+        margin-top: 18px; display: flex; gap: 10px 22px; flex-wrap: wrap;
+        font-size: 13.5px; color: var(--muted); align-items: baseline;
+      }
+      .notes-foot a { padding: 4px 0; }
+
       /* existence timer */
       .timer {
         margin-top: 64px; background: var(--ink); color: var(--bg);
@@ -255,15 +279,18 @@
       }
       @media (max-width: 640px) {
         .header-in { padding: 0 16px; gap: 8px; }
-        nav.main a { padding: 8px 7px; font-size: 13.5px; }
-        nav.main a.active::after { left: 7px; right: 7px; }
+        nav.main a { padding: 8px 5px; font-size: 13px; }
+        nav.main a.active::after { left: 5px; right: 5px; }
         .brand .brand-text { display: none; }
-        .lang { margin-left: 8px; }
+        .lang { margin-left: 6px; }
+        .lang button { padding: 7px 9px; }
         .wrap { padding-left: 18px; padding-right: 18px; }
         .contact-grid { grid-template-columns: 1fr; }
         .contact-cell:nth-child(odd) { border-right: 0; }
         .contact-cell:nth-child(even) { padding-left: 0; }
         .row { grid-template-columns: 1fr; gap: 4px; }
+        .note-item { grid-template-columns: 30px 1fr; gap: 6px 12px; }
+        .note-status { grid-column: 2; justify-self: start; }
         .proj .stack { margin-left: 0; width: 100%; }
         .line-diagram .arrow { transform: rotate(90deg); padding: 6px 0; margin: 0 auto; }
         .line-diagram { flex-direction: column; }
@@ -281,6 +308,7 @@
           <a href="#intro" data-nav="intro" class="active" data-i18n="nav_intro">介绍</a>
           <a href="#projects" data-nav="projects" data-i18n="nav_projects">项目</a>
           <a href="#learning" data-nav="learning" data-i18n="nav_learning">学习路径</a>
+          <a href="#notes" data-nav="notes" data-i18n="nav_notes">笔记</a>
           <a href="#contact" data-nav="contact" data-i18n="nav_contact">联系</a>
         </nav>
         <span class="updated mono"><span data-i18n="updated">最后更新</span> 2026-12-11</span>
@@ -315,6 +343,7 @@
           <div class="cap"><span data-i18n="explore_cap">继续浏览</span><span class="mono">Explore</span></div>
           <a href="#projects"><span data-i18n="explore_projects" style="font-size:14px;color:var(--ink)">项目</span><span class="mono">Selected work ↗</span></a>
           <a href="#learning"><span data-i18n="explore_learning" style="font-size:14px;color:var(--ink)">学习路径</span><span class="mono">In progress ↗</span></a>
+          <a href="#notes"><span data-i18n="explore_notes" style="font-size:14px;color:var(--ink)">学习笔记</span><span class="mono">Study notes ↗</span></a>
           <a href="#timer"><span data-i18n="explore_timer" style="font-size:14px;color:var(--ink)">存在计时器</span><span class="mono">Life Time ↓</span></a>
         </div>
       </aside>
@@ -447,6 +476,74 @@
             </div>
           </div>
 
+        </section>
+
+        <section id="notes">
+          <h2><span data-i18n="notes_h">学习笔记</span><span class="en mono">Study notes</span></h2>
+          <p class="notes-decl" data-i18n="notes_decl">这里只放<strong>我自己写的东西</strong>。已有记录的链到仓库，正在写的标在写，还只是计划的就标计划——不凑数，也不把别人的结论换个说法当自己的。</p>
+
+          <div class="note-list">
+            <article class="note-item">
+              <span class="note-no mono">01</span>
+              <div>
+                <h3 data-i18n="n1_t">Agent、Harness 与 Runtime，到底是什么关系</h3>
+                <p data-i18n="n1_d">以 Herald 为样本，把三个词的边界拆开：模型负责生成，harness 负责组织上下文与工具，runtime 负责让它持续跑下去。写完后放在这里。</p>
+              </div>
+              <span class="note-status" data-i18n="status_writing">在写</span>
+            </article>
+
+            <article class="note-item">
+              <span class="note-no mono">02</span>
+              <div>
+                <h3><a href="https://github.com/ShaoBuFan/Herald" target="_blank" rel="noopener" data-i18n="n2_t">从零拆一个 Agent Harness：Herald 决策记录</a></h3>
+                <p data-i18n="n2_d">每个关键决策记四件事：问题、所选方案、被否决的方案、代价。先自行设计实现，再对照 Claude Code 与 Codex 没采用的方案——记录在仓库的 <span class="mono">docs/decisions/</span>。</p>
+              </div>
+              <span class="note-status" data-i18n="status_recorded">已有记录</span>
+            </article>
+
+            <article class="note-item">
+              <span class="note-no mono">03</span>
+              <div>
+                <h3><a href="https://github.com/ShaoBuFan/machine_learning" target="_blank" rel="noopener" data-i18n="n3_t">CS231n → CS224n → nanoGPT：学习路线与实验</a></h3>
+                <p data-i18n="n3_d">从卷积与优化器一路摸到 Transformer 内部。实验都在 machine_learning 仓库里，包括 MNIST 从手写 MLP（91.2%）到 CNN（99.1%）、同一架构 SGD 换 Adam 涨 5.6 个百分点的对照。</p>
+              </div>
+              <span class="note-status" data-i18n="status_recorded">已有记录</span>
+            </article>
+
+            <article class="note-item">
+              <span class="note-no mono">04</span>
+              <div>
+                <h3><a href="https://github.com/ShaoBuFan/Narrative-Field-Architecture" target="_blank" rel="noopener" data-i18n="n4_t">记忆即结构：向量空间、叙事图与信念场</a></h3>
+                <p data-i18n="n4_d">Narrative-Field-Architecture 的认知建模笔记：人格、记忆、信念、目标是同一种认知对象在不同抽象层级上的表现，所有数值由图拓扑结构派生，LLM 只提供内容和置信度。</p>
+              </div>
+              <span class="note-status" data-i18n="status_recorded">已有记录</span>
+            </article>
+
+            <article class="note-item">
+              <span class="note-no mono">05</span>
+              <div>
+                <h3><a href="https://github.com/ShaoBuFan/Switchyard" target="_blank" rel="noopener" data-i18n="n5_t">Switchyard 设计笔记：评测驱动路由</a></h3>
+                <p data-i18n="n5_d">模型能力注册、评测结果驱动路由、按 token 计量计费。当前是 v0.1 顶层设计，笔记随网关 MVP 的实现推进补齐。</p>
+              </div>
+              <span class="note-status dim" data-i18n="status_design">设计中</span>
+            </article>
+
+            <article class="note-item">
+              <span class="note-no mono">06</span>
+              <div>
+                <h3 data-i18n="n6_t">数学史重构：五条平行线</h3>
+                <p data-i18n="n6_d">按五条平行历史线梳理概念之间的依赖关系：每个概念出现之前，哪些前置概念必须先存在，它又是被什么问题逼出来的。还在整理，成文后放出。</p>
+              </div>
+              <span class="note-status dim" data-i18n="status_planned">计划</span>
+            </article>
+          </div>
+
+          <div class="notes-foot">
+            <span data-i18n="notes_foot_author">作者：少不钒</span>
+            <a href="https://github.com/ShaoBuFan" target="_blank" rel="noopener">GitHub ↗</a>
+            <span data-i18n="notes_foot_reprint">内容仅作分享，转载请注明出处。</span>
+          </div>
+
           <div class="timer" id="timer">
             <div class="cap mono" data-i18n="timer_cap">存在计时器 · Existence timer</div>
             <div class="big" id="timer-big" aria-live="off">—</div>
@@ -462,6 +559,7 @@
         <nav>
           <a href="#projects" data-i18n="nav_projects">项目</a>
           <a href="#learning" data-i18n="nav_learning">学习路径</a>
+          <a href="#notes" data-i18n="nav_notes">笔记</a>
           <a href="https://github.com/ShaoBuFan" target="_blank" rel="noopener">GitHub</a>
         </nav>
       </div>
@@ -505,6 +603,24 @@
           timer_cap: "存在计时器 · Existence timer",
           timer_note: "这是我旧主页上唯一的东西：一个只报数的页面——生命进度、预期剩余、估计心跳。现在它被收进这个主页，继续走字。这个主页是它的续集，不是它的替代品。",
           timer_units: ["天", "时", "分", "秒"], timer_prefix: "已存在",
+          nav_notes: "笔记", explore_notes: "学习笔记",
+          notes_h: "学习笔记",
+          notes_decl: "这里只放<strong>我自己写的东西</strong>。已有记录的链到仓库，正在写的标在写，还只是计划的就标计划——不凑数，也不把别人的结论换个说法当自己的。",
+          status_writing: "在写", status_recorded: "已有记录", status_design: "设计中", status_planned: "计划",
+          n1_t: "Agent、Harness 与 Runtime，到底是什么关系",
+          n1_d: "以 Herald 为样本，把三个词的边界拆开：模型负责生成，harness 负责组织上下文与工具，runtime 负责让它持续跑下去。写完后放在这里。",
+          n2_t: "从零拆一个 Agent Harness：Herald 决策记录",
+          n2_d: "每个关键决策记四件事：问题、所选方案、被否决的方案、代价。先自行设计实现，再对照 Claude Code 与 Codex 没采用的方案——记录在仓库的 <span class=\"mono\">docs/decisions/</span>。",
+          n3_t: "CS231n → CS224n → nanoGPT：学习路线与实验",
+          n3_d: "从卷积与优化器一路摸到 Transformer 内部。实验都在 machine_learning 仓库里，包括 MNIST 从手写 MLP（91.2%）到 CNN（99.1%）、同一架构 SGD 换 Adam 涨 5.6 个百分点的对照。",
+          n4_t: "记忆即结构：向量空间、叙事图与信念场",
+          n4_d: "Narrative-Field-Architecture 的认知建模笔记：人格、记忆、信念、目标是同一种认知对象在不同抽象层级上的表现，所有数值由图拓扑结构派生，LLM 只提供内容和置信度。",
+          n5_t: "Switchyard 设计笔记：评测驱动路由",
+          n5_d: "模型能力注册、评测结果驱动路由、按 token 计量计费。当前是 v0.1 顶层设计，笔记随网关 MVP 的实现推进补齐。",
+          n6_t: "数学史重构：五条平行线",
+          n6_d: "按五条平行历史线梳理概念之间的依赖关系：每个概念出现之前，哪些前置概念必须先存在，它又是被什么问题逼出来的。还在整理，成文后放出。",
+          notes_foot_author: "作者：少不钒",
+          notes_foot_reprint: "内容仅作分享，转载请注明出处。",
           footer_left: "© 2026 少不钒。走入深处，在尘埃中漫游。"
         },
         en: {
@@ -543,6 +659,24 @@
           timer_cap: "Existence timer",
           timer_note: "This was the only thing on my old homepage: a page that just counts — life progress, expected remainder, estimated heartbeats. Now it lives inside this homepage and keeps ticking. This page is its sequel, not its replacement.",
           timer_units: ["days", "h", "m", "s"], timer_prefix: "Existed for",
+          nav_notes: "Notes", explore_notes: "Study notes",
+          notes_h: "Study notes",
+          notes_decl: "Only <strong>things I wrote myself</strong> go here. Entries with existing records link to the repo; ones being written say so; ones that are still just plans say that too — no padding, and no rewording other people's conclusions as my own.",
+          status_writing: "Writing", status_recorded: "Records exist", status_design: "In design", status_planned: "Planned",
+          n1_t: "Agent, harness, runtime — how do they actually relate?",
+          n1_d: "Using Herald as the specimen to draw the boundaries: the model generates, the harness organizes context and tools, the runtime keeps it running. It will live here once written.",
+          n2_t: "Taking an agent harness apart from zero: the Herald decision records",
+          n2_d: "Every key decision records four things: the problem, the choice, the rejected alternatives, the cost. Designed and built first, then compared against what Claude Code and Codex chose not to do — kept in <span class=\"mono\">docs/decisions/</span> in the repo.",
+          n3_t: "CS231n → CS224n → nanoGPT: the study route and its experiments",
+          n3_d: "From convolutions and optimizers into the inside of the Transformer. The experiments live in machine_learning, including MNIST from a hand-written MLP (91.2%) to a CNN (99.1%) and the 5.6-point gain from swapping SGD for Adam on the same architecture.",
+          n4_t: "Memory as structure: vector space, narrative graph, belief field",
+          n4_d: "Notes on the cognition model in Narrative-Field-Architecture: personality, memory, belief and goals are one cognitive object at different levels of abstraction; every number is derived from graph topology, the LLM only supplies content and confidence.",
+          n5_t: "Switchyard design notes: evaluation-driven routing",
+          n5_d: "Model capability registry, routing driven by evaluation results, per-token metering and billing. Currently a v0.1 top-level design; the notes fill in as the gateway MVP gets built.",
+          n6_t: "Reconstructing the history of mathematics: five parallel lines",
+          n6_d: "Tracing dependencies between concepts along five parallel historical lines: what had to exist before each concept could appear, and what problem forced it into being. Still being organized; it goes up when written.",
+          notes_foot_author: "By ShaoBuFan",
+          notes_foot_reprint: "Shared for reading; please credit the source when reposting.",
           footer_left: "© 2026 ShaoBuFan. Walk into the depths, wander in the dust."
         }
       };
@@ -612,7 +746,7 @@
       setInterval(tickTimer, 1000);
 
       /* nav active state */
-      var sections = ["intro", "projects", "learning", "contact"];
+      var sections = ["intro", "projects", "learning", "notes", "contact"];
       var navLinks = {};
       document.querySelectorAll("nav.main a[data-nav]").forEach(function (a) {
         navLinks[a.getAttribute("data-nav")] = a;
@@ -626,7 +760,7 @@
           }
         });
       }, { rootMargin: "-30% 0px -60% 0px" });
-      ["intro", "projects", "learning"].forEach(function (id) {
+      ["intro", "projects", "learning", "notes"].forEach(function (id) {
         var el = document.getElementById(id);
         if (el) observer.observe(el);
       });
